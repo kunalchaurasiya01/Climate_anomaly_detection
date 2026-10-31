@@ -1,0 +1,9 @@
+S.No.,Methods,F1-score,Precision,Recall,Accuracy
+1,Isolation Forest,0.6203,0.6203,0.6203,97.44%
+2,One-Class SVM,0.163,0.1633,0.1627,94.37%
+3,DBSCAN,0.0,0.0,0.0,96.53%
+4,Standard Autoencoder,0.0034,0.0034,0.0034,93.29%
+5,LSTM-Autoencoder,0.0965,0.0948,0.0983,93.80%
+6,GRU-Autoencoder,0.0508,0.0508,0.0508,93.61%
+7,LightGBM,0.9768,0.9547,1.0,99.84%
+8,Proposed Model (GRU-AE + LightGBM),0.9587,0.9355,0.9831,99.71%
