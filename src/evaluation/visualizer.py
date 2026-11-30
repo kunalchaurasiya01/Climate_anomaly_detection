@@ -145,30 +145,52 @@ def plot_temperature_anomalies(
 def plot_rainfall_anomalies(
     timestamps: pd.Series,
     rain: pd.Series,
-    anomaly_flags: np.ndarray,
-    model_name: str = "Proposed Model",
-    output_path: str = "outputs/figures/rainfall_anomalies.png"
+    y_pred: np.ndarray,
+    model_name: str = "GRU-AE + LightGBM (season-aware)",
+    output_path: str = "outputs/figures/rainfall_anomalies.png",
+    y_true: np.ndarray = None
 ):
     """
-    Plots rainfall time series with flagged anomaly episodes.
+    Plots rainfall time series with TP (green), Missed/FN (orange ×), and False alarm/FP (red).
+    When y_true is provided, correctly labels TP/FN/FP.
+    When y_true is not provided, all predictions shown as detected anomalies.
     """
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    plt.figure(figsize=(14, 5))
-    ts = pd.to_datetime(timestamps)
-    plt.plot(ts, rain, label="Precipitation (mm/h)", color='#1f77b4', linewidth=0.9)
-    
-    anom_mask = (anomaly_flags == 1)
-    if anom_mask.sum() > 0:
-        plt.scatter(
-            ts[anom_mask], rain[anom_mask],
-            color='red', s=18, label=f"Detected Anomalies ({model_name})", zorder=5
-        )
 
-    plt.title(f"Delhi Rainfall Anomaly Detection - {model_name}", fontsize=13, fontweight='bold')
+    ts = pd.to_datetime(pd.Series(timestamps)).reset_index(drop=True)
+    rain_arr = np.asarray(rain, dtype=float)
+    yp = np.asarray(y_pred, dtype=int)
+
+    plt.figure(figsize=(14, 5))
+    plt.plot(ts, rain_arr, color="#1f77b4", linewidth=0.7, label="Rain (mm/hr)")
+
+    if y_true is not None:
+        yt = np.asarray(y_true, dtype=int)
+        tp_mask = (yt == 1) & (yp == 1)
+        fn_mask = (yt == 1) & (yp == 0)
+        fp_mask = (yt == 0) & (yp == 1)
+
+        plt.scatter(ts[tp_mask], rain_arr[tp_mask],
+                    color="green", s=22, zorder=5,
+                    label=f"True positive ({int(tp_mask.sum())})")
+        plt.scatter(ts[fn_mask], rain_arr[fn_mask],
+                    color="orange", marker="x", s=40, linewidths=1.2, zorder=5,
+                    label=f"Missed ({int(fn_mask.sum())})")
+        plt.scatter(ts[fp_mask], rain_arr[fp_mask],
+                    color="red", s=22, zorder=5,
+                    label=f"False alarm ({int(fp_mask.sum())})")
+    else:
+        anom_mask = (yp == 1)
+        plt.scatter(ts[anom_mask], rain_arr[anom_mask],
+                    color="green", s=22, zorder=5,
+                    label=f"Detected anomalies ({int(anom_mask.sum())})")
+
+    plt.title(f"Delhi rainfall anomaly detection (held-out blocks) - {model_name}",
+              fontsize=12, fontweight="bold")
     plt.xlabel("Date", fontsize=11)
     plt.ylabel("Rainfall (mm/hr)", fontsize=11)
-    plt.legend(loc='upper right', fontsize=9)
-    plt.grid(True, linestyle=':', alpha=0.6)
+    plt.legend(loc="upper right", fontsize=9)
+    plt.grid(True, linestyle=":", alpha=0.6)
     plt.tight_layout()
-    plt.savefig(output_path, dpi=300)
+    plt.savefig(output_path, dpi=200)
     plt.close()

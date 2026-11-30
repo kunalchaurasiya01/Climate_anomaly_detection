@@ -129,9 +129,9 @@ def run_rainfall_experiments() -> pd.DataFrame:
     proposed = ProposedHybridDetector(
         input_dim=X.shape[1],
         seq_len=12,
-        alpha=0.35,
+        alpha=0.0,
         gru_epochs=20,
-        lgbm_estimators=150,
+        lgbm_estimators=200,
         contamination=contamination,
         season_aware=True
     )
@@ -139,7 +139,7 @@ def run_rainfall_experiments() -> pd.DataFrame:
     p_prop = proposed.predict(X, seasons=seasons)
     m_prop = evaluate_rainfall_model(y, p_prop)
     print(f"    --> F1: {m_prop['F1-score']:.4f}, Prec: {m_prop['Precision']:.4f}, Rec: {m_prop['Recall']:.4f}, Acc: {m_prop['Accuracy']*100:.2f}% ({round(time.time()-t_start, 1)}s)")
-    results.append({"S.No.": 8, "Methods": "GRU-AE + LightGBM", **m_prop})
+    results.append({"S.No.": 8, "Methods": "GRU-AE + LightGBM (season-aware)", **m_prop})
 
     # Table formatting
     res_df = pd.DataFrame(results)
@@ -155,11 +155,12 @@ def run_rainfall_experiments() -> pd.DataFrame:
     print("=" * 80)
     print(res_df.to_markdown(index=False))
 
-    # Visualization
+    # Visualization — TP/FN/FP breakdown plot
     plot_rainfall_anomalies(
         timestamps, X_df['rain'], p_prop,
-        model_name="Proposed (GRU-AE + LightGBM)",
-        output_path="outputs/figures/rainfall_anomalies.png"
+        model_name="GRU-AE + LightGBM (season-aware)",
+        output_path="outputs/figures/rainfall_anomalies.png",
+        y_true=y
     )
     print("Saved plot to outputs/figures/rainfall_anomalies.png")
 
