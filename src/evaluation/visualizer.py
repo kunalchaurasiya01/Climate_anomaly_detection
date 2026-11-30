@@ -171,13 +171,13 @@ def plot_rainfall_anomalies(
         fp_mask = (yt == 0) & (yp == 1)
 
         plt.scatter(ts[tp_mask], rain_arr[tp_mask],
-                    color="green", s=22, zorder=5,
+                    color="red", s=22, zorder=5,
                     label=f"True positive ({int(tp_mask.sum())})")
         plt.scatter(ts[fn_mask], rain_arr[fn_mask],
                     color="orange", marker="x", s=40, linewidths=1.2, zorder=5,
                     label=f"Missed ({int(fn_mask.sum())})")
         plt.scatter(ts[fp_mask], rain_arr[fp_mask],
-                    color="red", s=22, zorder=5,
+                    color="green", s=22, zorder=5,
                     label=f"False alarm ({int(fp_mask.sum())})")
     else:
         anom_mask = (yp == 1)
